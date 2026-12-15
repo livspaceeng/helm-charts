@@ -71,7 +71,8 @@ spec:
 {{ toYaml .Values.podLabels | indent 8 }}
 {{- end }}
 {{- $dataplaneMode := (.Values.mesh | default dict).dataplaneMode }}
-{{- if and $dataplaneMode (not (hasKey (.Values.podLabels | default dict) "istio.io/dataplane-mode")) }}
+{{- $ownLabels := merge (dict) (.Values.podLabels | default dict) (.Values.appLabels | default dict) }}
+{{- if and $dataplaneMode (not (hasKey $ownLabels "istio.io/dataplane-mode")) }}
         istio.io/dataplane-mode: {{ $dataplaneMode | quote }}
 {{- end }}
     spec:

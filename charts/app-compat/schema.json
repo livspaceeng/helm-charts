@@ -981,7 +981,7 @@
         "dataplaneMode": {
           "type": "string",
           "enum": ["ambient", "none", ""],
-          "description": "pod label istio.io/dataplane-mode; a podLabels key takes precedence"
+          "description": "pod label istio.io/dataplane-mode; a podLabels/appLabels key takes precedence"
         }
       }
     },

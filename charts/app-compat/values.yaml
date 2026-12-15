@@ -735,7 +735,7 @@ mesh:
   # "ambient" (default): the pod is captured by ztunnel (mTLS, L4 telemetry).
   # "none": explicit opt-out, also when the namespace is labelled for ambient.
   # "": render no label; the namespace label (if any) decides.
-  # An istio.io/dataplane-mode key in podLabels takes precedence over this value.
+  # An istio.io/dataplane-mode key in podLabels or appLabels takes precedence over this value.
   dataplaneMode: ambient
 
 deploymentAnnotations: {}
