@@ -399,7 +399,9 @@ Specialized containers that run before app containers in a Pod. Init containers 
 ### Mesh (Istio ambient)
 From 3.4.0 pods are enrolled in Istio ambient by default through the pod label `istio.io/dataplane-mode`
 (Deployment and StatefulSet). Up to 3.3.x the chart instead defaulted to Linkerd sidecar injection
-(`linkerd.io/inject: enabled` and `config.linkerd.io/*` pod annotations); those defaults are removed.
+(`linkerd.io/inject: enabled` and `config.linkerd.io/*` pod annotations). From 3.4.0 the `config.linkerd.io/*`
+defaults are gone and `linkerd.io/inject` defaults to `disabled`, so a namespace still annotated for Linkerd
+injection cannot add a Linkerd sidecar to an ambient pod while Linkerd is being removed.
 
 ```yaml
 mesh:

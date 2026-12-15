@@ -281,7 +281,7 @@ api:
 
 canary:
   enabled: false
-  # NOTE (3.4.0): the linkerd provider needs the retired Linkerd control plane; set another provider before enabling canary.
+  # NOTE (3.4.0): the linkerd provider needs the Linkerd control plane, which is being removed; set another provider before enabling canary.
   provider: "linkerd"
   labels: {}
   annotations: {}
@@ -725,9 +725,13 @@ podSecurityContext: {}
   # fsGroup: 1001
   # runAsGroup: 1001
 
-# 3.4.0: no default annotations. Up to 3.3.x this defaulted to linkerd.io/inject: enabled plus
-# config.linkerd.io/* proxy settings; Linkerd is retired (services run on Istio ambient, see mesh below).
-podAnnotations: {}
+# 3.4.0: Linkerd injection is disabled by default (up to 3.3.x: linkerd.io/inject: enabled plus
+# config.linkerd.io/* proxy settings). Services run on Istio ambient (see mesh below). The annotation
+# stays explicit while Linkerd is still installed on a cluster: a namespace annotated
+# linkerd.io/inject: enabled would otherwise inject a Linkerd sidecar into pods that also carry the
+# ambient label. It is inert once Linkerd is removed.
+podAnnotations:
+  linkerd.io/inject: disabled
 
 # -- Service mesh enrolment (Istio ambient). 3.4.0+.
 mesh:
@@ -773,7 +777,7 @@ EnvVariablesFromContainers: []
 deploymentType: ROLLING
 
 # -- ServiceProfile configuration for Linkerd
-# DEPRECATED (3.4.0): Linkerd is retired; ServiceProfiles have no effect without its control plane.
+# DEPRECATED (3.4.0): Linkerd is being removed; ServiceProfiles have no effect without its control plane.
 # NOTE: If rawYaml contains a ServiceProfile, chart will skip generation to avoid conflicts
 serviceProfile:
   # -- Enable ServiceProfile resource generation
