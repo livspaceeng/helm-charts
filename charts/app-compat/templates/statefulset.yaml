@@ -70,6 +70,10 @@ spec:
 {{- if .Values.podLabels }}
 {{ toYaml .Values.podLabels | indent 8 }}
 {{- end }}
+{{- $dataplaneMode := (.Values.mesh | default dict).dataplaneMode }}
+{{- if and $dataplaneMode (not (hasKey (.Values.podLabels | default dict) "istio.io/dataplane-mode")) }}
+        istio.io/dataplane-mode: {{ $dataplaneMode | quote }}
+{{- end }}
     spec:
 {{- if $.Values.podExtraSpecs }}
 {{ toYaml .Values.podExtraSpecs | indent 6 }}
