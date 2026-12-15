@@ -281,6 +281,7 @@ api:
 
 canary:
   enabled: false
+  # NOTE (3.4.0): the linkerd provider needs the Linkerd control plane, which is being removed; set another provider before enabling canary.
   provider: "linkerd"
   labels: {}
   annotations: {}
@@ -500,6 +501,7 @@ networkPolicy:
   # (the Linkerd proxy inbound port). Required for policies to match traffic
   # between Linkerd-meshed pods: the wire connection is sidecar-to-sidecar on
   # 4143, so rules listing only app ports never match meshed traffic.
+  # DEPRECATED (3.4.0): Linkerd-only; ambient traffic does not use 4143.
   mesh: false
   # ingress defines rules for incoming traffic to your application pods
   # ingress:
@@ -723,14 +725,22 @@ podSecurityContext: {}
   # fsGroup: 1001
   # runAsGroup: 1001
 
+# 3.4.0: Linkerd injection is disabled by default (up to 3.3.x: linkerd.io/inject: enabled plus
+# config.linkerd.io/* proxy settings). Services run on Istio ambient (see mesh below). The annotation
+# stays explicit while Linkerd is still installed on a cluster: a namespace annotated
+# linkerd.io/inject: enabled would otherwise inject a Linkerd sidecar into pods that also carry the
+# ambient label. It is inert once Linkerd is removed.
 podAnnotations:
-  linkerd.io/inject: enabled
-  config.linkerd.io/skip-outbound-ports: 3306,5432,5671,6379,26379,9200,587,7233,9042
-  config.linkerd.io/proxy-cpu-request: 10m
-  config.linkerd.io/proxy-memory-request: 25Mi
-  config.linkerd.io/proxy-memory-limit: 75Mi
-  config.linkerd.io/init-image: cr.l5d.io/linkerd/proxy-init
-  config.linkerd.io/proxy-image: cr.l5d.io/linkerd/proxy
+  linkerd.io/inject: disabled
+
+# -- Service mesh enrolment (Istio ambient). 3.4.0+.
+mesh:
+  # -- Rendered as the pod label istio.io/dataplane-mode on Deployment/StatefulSet pods.
+  # "ambient" (default): the pod is captured by ztunnel (mTLS, L4 telemetry).
+  # "none": explicit opt-out, also when the namespace is labelled for ambient.
+  # "": render no label; the namespace label (if any) decides.
+  # An istio.io/dataplane-mode key in podLabels or appLabels takes precedence over this value.
+  dataplaneMode: ambient
 
 deploymentAnnotations: {}
 
@@ -767,6 +777,7 @@ EnvVariablesFromContainers: []
 deploymentType: ROLLING
 
 # -- ServiceProfile configuration for Linkerd
+# DEPRECATED (3.4.0): Linkerd is being removed; ServiceProfiles have no effect without its control plane.
 # NOTE: If rawYaml contains a ServiceProfile, chart will skip generation to avoid conflicts
 serviceProfile:
   # -- Enable ServiceProfile resource generation

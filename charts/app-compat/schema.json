@@ -973,6 +973,18 @@
       "description": "tell how much to wait for given period of time before switch active the container",
       "title": "Pause For Seconds Before SwitchActive"
     },
+    "mesh": {
+      "type": "object",
+      "title": "Service mesh",
+      "description": "Istio ambient enrolment (3.4.0+)",
+      "properties": {
+        "dataplaneMode": {
+          "type": "string",
+          "enum": ["ambient", "none", ""],
+          "description": "pod label istio.io/dataplane-mode; a podLabels/appLabels key takes precedence"
+        }
+      }
+    },
     "podAnnotations": {
         "type":"object",
       "description": "used to attach metadata and configs in Kubernetes",

@@ -396,6 +396,23 @@ initContainers:
 ```
 Specialized containers that run before app containers in a Pod. Init containers can contain utilities or setup scripts not present in an app image. One can use base image inside initContainer by setting the reuseContainerImage flag to `true`.
 
+### Mesh (Istio ambient)
+From 3.4.0 pods are enrolled in Istio ambient by default through the pod label `istio.io/dataplane-mode`
+(Deployment and StatefulSet). Up to 3.3.x the chart instead defaulted to Linkerd sidecar injection
+(`linkerd.io/inject: enabled` and `config.linkerd.io/*` pod annotations). From 3.4.0 the `config.linkerd.io/*`
+defaults are gone and `linkerd.io/inject` defaults to `disabled`, so a namespace still annotated for Linkerd
+injection cannot add a Linkerd sidecar to an ambient pod while Linkerd is being removed.
+
+```yaml
+mesh:
+  dataplaneMode: ambient   # default; "none" = opt out, "" = no label (namespace label decides)
+```
+
+An `istio.io/dataplane-mode` key set in `podLabels` or `appLabels` takes precedence.
+
+**Moving a service from ~3.3.x to ~3.4.0:** its pods roll once (pod annotations change). A service that
+must stay out of the mesh has to set `mesh.dataplaneMode: none` in the same change, or it is enrolled.
+
 ### Istio
 
 Istio is a service mesh which simplifies observability, traffic management, security and much more with it's virtual services and gateways.
